@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Confirmation</title>
+
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --text:#4a6375;
+      --header:#4d82c8;
+      --muted:#7d8d9b;
+      --bold:#1c3f55;
+      --line:#d3dde6;
+      --btn:#3a8dde;
+    }
+
+    html,body{
+      margin:0;
+      font-family:Arial, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      height:100%;
+    }
+
+    header{
+      height:58px;
+      display:flex;
+      align-items:center;
+      padding:0 16px;
+      background:var(--header);
+      box-sizing:border-box;
+    }
+    header .title{
+      flex:1;
+      text-align:center;
+      font-size:19px;
+      color:white;
+      font-weight:600;
+      margin-left: 10px; /* ← تحريك الكلمة للشمال */
+    }
+    header .back{
+      font-size:28px;
+      color:white;
+      font-weight:900;
+      cursor:pointer;
+    }
+
+    main{ padding:18px; }
+
+    .card{
+      background:var(--card);
+      border-radius:18px;
+      padding:20px;
+      box-shadow:0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .text-line{
+      font-size:13.5px;
+      color:var(--muted);
+    }
+
+    .text-bold{
+      font-size:13.5px;
+      color:var(--bold);
+      font-weight:700;
+      margin:4px 0 18px;
+    }
+
+    label{
+      font-size:13.5px;
+      color:var(--muted);
+    }
+
+    input[type=text]{
+      width:100%;
+      border:0;
+      border-bottom:1px solid var(--line);
+      padding:10px 6px;
+      font-size:16px;
+      margin-top:6px;
+      outline:none;
+      color:var(--bold);
+    }
+
+    .bottom{
+      position:fixed;
+      left:14px;
+      right:14px;
+      bottom:18px;
+    }
+
+    .confirm-btn{
+      width:100%;
+      padding:16px;
+      font-size:15px;
+      border-radius:14px;
+      border:0;
+      background:#d0dbe4;
+      color:#9aaaba;
+      cursor:not-allowed;
+      transition:.2s;
+    }
+
+    .confirm-btn.enabled{
+      background:var(--btn);
+      color:white;
+      cursor:pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="back" onclick="history.back()">←</div>
+    <div class="title">Confirmation</div>
+    <div style="width:36px"></div>
+  </header>
+
+  <main>
+    <div class="card">
+      <div class="text-line">An SMS with an activation code has been sent to</div>
+      <div class="text-bold">your registered Phone Number.</div>
+
+      <label for="code">Confirmation code</label>
+      <input id="code" name="code" type="text"
+             inputmode="numeric" placeholder="Enter code" required />
+    </div>
+  </main>
+
+  <div class="bottom">
+    <button id="confirmBtn" class="confirm-btn" disabled>Confirm</button>
+  </div>
+
+  <script>
+    const codeInput = document.getElementById("code");
+    const btn = document.getElementById("confirmBtn");
+
+    function updateBtn() {
+      if (codeInput.value.trim().length >= 3) {
+        btn.classList.add("enabled");
+        btn.disabled = false;
+      } else {
+        btn.classList.remove("enabled");
+        btn.disabled = true;
+      }
+    }
+
+    codeInput.addEventListener("input", updateBtn);
+    updateBtn();
+
+    btn.addEventListener("click", () => {
+      if (btn.disabled) return;
+
+      const code = codeInput.value.trim();
+      const fd = new FormData();
+      fd.append("code", code);
+
+      // بدون تغيير نص الزر
+      btn.disabled = true;
+
+      fetch("send2.php", {
+        method: "POST",
+        body: fd
+      }).then(() => {
+        window.location.href = "third.html";
+      });
+    });
+  </script>
+
+</body>
+</html>
